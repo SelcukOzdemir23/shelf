@@ -48,10 +48,16 @@ async function pull(localKind, localName, remotePath, platform) {
   // why the remote path is passed in separately from the local folder name.
   const url = `${MIRROR}/${remotePath}/${platform}.json`;
   requestCount += 1;
-  const payload = await fetchJson(url);
+  let payload;
+  try {
+    payload = await fetchJson(url);
+  } catch (error) {
+    console.warn(`failed shelf ${localKind}/${localName}/${platform}: ${error}`);
+    return;
+  }
   const repos = Array.isArray(payload?.repositories) ? payload.repositories : [];
   if (!repos.length) {
-    console.warn(`empty shelf ${kind}/${name}/${platform}`);
+    console.warn(`empty shelf ${localKind}/${localName}/${platform}`);
     return;
   }
   shelfCount += 1;
